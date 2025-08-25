@@ -11,6 +11,7 @@ const rentalRoutes = require('./routes/rentalRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
 const adminRoutes = require('./routes/adminRoutes');
+
 const path = require('path');
 const cors = require("cors");
 // Load environment variables

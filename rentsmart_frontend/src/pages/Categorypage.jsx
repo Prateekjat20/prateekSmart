@@ -5,28 +5,30 @@ import ProductCard from '../components/item/ProductCard';
 import Spinner from '../components/common/Spinner';
 
 const CategoryPage = () => {
-    const { categoryName } = useParams(); // URL se category ka naam lein
+    const { categoryName } = useParams();
     const [items, setItems] = useState([]);
     const [loading, setLoading] = useState(true);
     const [error, setError] = useState('');
 
     useEffect(() => {
-        const fetchItems = async () => {
+        const fetchItemsByCategory = async () => {
             try {
                 setLoading(true);
-                const allItems = await itemService.getItems();
-                // Saare items mein se is category ke items ko filter karein
-                const filteredItems = allItems.filter(
-                    item => item.category.toLowerCase() === categoryName.toLowerCase()
-                );
-                setItems(filteredItems);
+                setError('');
+                // Ab yeh direct backend se sirf category ke items laayega
+                const data = await itemService.getItemsByCategory(categoryName);
+                if (data.success) {
+                    setItems(data.items);
+                }
             } catch (err) {
                 setError('Could not fetch items for this category.');
+                console.error(err);
             } finally {
                 setLoading(false);
             }
         };
-        fetchItems();
+
+        fetchItemsByCategory();
     }, [categoryName]);
 
     return (

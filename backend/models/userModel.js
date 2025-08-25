@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
-// Define the schema for the User model
+// User model ke liye schema define karein
 const userSchema = mongoose.Schema(
   {
     // --- Basic User Info ---
@@ -23,32 +23,48 @@ const userSchema = mongoose.Schema(
       required: [true, 'Please add a password'],
       minlength: 6,
     },
+     address: {
+      street: { type: String },
+      city: { type: String, required: true }, // Ise zaroori bana dein
+      state: { type: String },
+      zipCode: { type: String },
+    },
     phone: {
       type: String,
       required: [true, 'Please add a phone number'],
-    },
-    address: {
-      street: { type: String },
-      city: { type: String },
-      state: { type: String },
-      zipCode: { type: String },
     },
     isAdmin: {
       type: Boolean,
       default: false,
     },
 
-    // --- Naya Verification System (Sahi Jagah Par) ---
+    // --- User Profile Details (Flip Card ke liye) ---
+    avatar: {
+      public_id: { type: String, default: null },
+      url: { type: String, default: '' }
+    },
+    bio: { 
+        type: String, 
+        default: 'No bio yet.' 
+    },
+    address: { // Address ko ek hi baar define karein
+      street: { type: String, default: '' },
+      city: { type: String, default: '' },
+      state: { type: String, default: '' },
+      zipCode: { type: String, default: '' },
+    },
+
+    // --- Verification System ---
     verification: {
       status: {
         type: String,
         enum: ['unverified', 'pending', 'verified', 'rejected'],
         default: 'unverified',
       },
-      aadhaarImage: { type: String }, // Yahan Cloudinary URL save hoga
-      selfieImage: { type: String },  // Yahan Cloudinary URL save hoga
-      collegeIdImage: { type: String }, // Optional
-      rejectionReason: { type: String }, // Admin rejection ka kaaran dega
+      aadhaarImage: { type: String },
+      selfieImage: { type: String },
+      collegeIdImage: { type: String },
+      rejectionReason: { type: String },
     },
     isPhoneVerified: {
         type: Boolean,
@@ -56,35 +72,26 @@ const userSchema = mongoose.Schema(
     }
   },
   {
-    // Automatically add createdAt and updatedAt timestamps
+    // createdAt aur updatedAt timestamps automatically add karein
     timestamps: true,
   }
 );
 
-// --- Mongoose Middleware ---
-
-// Encrypt password using bcrypt before saving the user document
+// Password ko save karne se pehle encrypt karein
 userSchema.pre('save', async function (next) {
-  // Only run this function if password was actually modified
   if (!this.isModified('password')) {
     return next();
   }
-
-  // Generate a salt
   const salt = await bcrypt.genSalt(10);
-  // Hash the password with the salt
   this.password = await bcrypt.hash(this.password, salt);
   next();
 });
 
-// --- Mongoose Methods ---
-
-// Method to compare entered password with the hashed password in the database
+// Password match karne ke liye method
 userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
-// Create and export the User model
 const User = mongoose.model('User', userSchema);
 
 module.exports = User;
