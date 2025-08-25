@@ -37,14 +37,15 @@ const getItemById = async (id) => {
 };
 
 // Naya item create karein
-const createItem = async (itemData, token) => {
+const createItem = async (itemId,itemData, token) => {
   const config = {
     headers: {
       'Content-Type': 'multipart/form-data',
       Authorization: `Bearer ${token}`,
     },
   };
-  const response = await axios.post(API_URL, itemData, config);
+  // const response = await axios.post(API_URL, itemData, config);
+    const response = await axios.put(`${API_URL}/${itemId}`, itemData, config);
   return response.data;
 };
 

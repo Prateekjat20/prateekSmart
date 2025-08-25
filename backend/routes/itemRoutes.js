@@ -39,8 +39,7 @@ const {
     getItemsByCategory,
 } = require('../controllers/itemController');
 const { protect } = require('../middlewares/authMiddleware');
-const upload = require('../middlewares/uploadMiddleware');
-
+const upload = require('../middlewares/uploadMiddleware'); // 👈 YEH LINE ZAROORI THI
 
 //--------------------------------------------------------------------------//
 //                          API Routes
@@ -51,7 +50,7 @@ const upload = require('../middlewares/uploadMiddleware');
 // POST /api/items      -> Creates a new item (protected, requires login & image upload)
 router.route('/')
     .get(getItems)
-    .post(protect, upload, createItem);
+    .post(protect, upload.array('images', 4), createItem); // Use .array() for multiple files
 
 // --- Specialized GET routes ---
 // GET /api/items/featured  -> Fetches only featured items

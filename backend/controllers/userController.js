@@ -149,6 +149,43 @@ const getUserItems = asyncHandler(async (req, res) => {
     res.json({ success: true, items });
 });
 
+//--------------------------------------------------------------------------//
+// @desc    Update user avatar
+// @route   PUT /api/users/profile/avatar
+// @access  Private
+//--------------------------------------------------------------------------//
+const updateUserAvatar = asyncHandler(async (req, res) => {
+    const user = await User.findById(req.user._id);
+
+    if (!user) {
+        res.status(404);
+        throw new Error('User not found');
+    }
+
+    // Check karein ki file upload hui hai ya nahi
+    if (!req.file) {
+        res.status(400);
+        throw new Error('Please upload an image file.');
+    }
+
+    // Optional: Agar user ka pehle se avatar hai, toh use Cloudinary se delete karein
+    if (user.avatar && user.avatar.public_id) {
+        // await cloudinary.uploader.destroy(user.avatar.public_id);
+    }
+
+    // Naye avatar ki details save karein (yeh details humein uploadMiddleware se milti hain)
+    user.avatar = {
+        public_id: req.file.filename,
+        url: req.file.path,
+    };
+
+    const updatedUser = await user.save();
+
+    res.json({
+        message: 'Avatar updated successfully',
+        avatar: updatedUser.avatar,
+    });
+});
 
 
 
@@ -196,6 +233,7 @@ module.exports = {
     // registerUser, 
     // loginUser,
     getUserProfile, 
+    updateUserAvatar,
      getDashboardStats, 
     updateUserProfile, 
     getUserItems

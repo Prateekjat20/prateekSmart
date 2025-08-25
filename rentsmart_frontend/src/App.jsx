@@ -35,6 +35,8 @@
 
 
 // Layout Components
+
+
 import React, { useState } from 'react';
 import { Routes, Route } from "react-router-dom";
 
@@ -51,12 +53,13 @@ import MapPage from "./pages/MapPage.jsx";
 import CategoryPage from "./pages/Categorypage.jsx";
 import UploadItemPage from "./pages/UploadItemPage.jsx";
 import ProfilePage from './pages/ProfilePage.jsx';
+import EditItemPage from './pages/EditItemPage.jsx'; 
 
 // --- Profile Section Components ---
 import Dashboard from './components/profile/Dashboard.jsx';
 import MyItems from './components/profile/MyItems.jsx';
 import MyRentals from './components/profile/MyRentals.jsx'; 
-import Settings from './components/profile/Settings';
+import Settings from './components/profile/Settings.jsx';
 
 // --- Other Imports ---
 import ProtectedRoute from "./utils/ProtectedRoute"; 
@@ -79,20 +82,14 @@ export default function App() {
 
           {/* --- Protected Routes --- */}
           <Route path="/upload-item" element={<ProtectedRoute><UploadItemPage /></ProtectedRoute>} />
+          <Route path="/item/edit/:id" element={<ProtectedRoute><EditItemPage /></ProtectedRoute>} />
           
           {/* --- Profile Page Nested Routes --- */}
           <Route path="/profile" element={<ProtectedRoute><ProfilePage /></ProtectedRoute>}>
-            {/* Jab user /profile par jaayega, toh Dashboard component dikhega */}
             <Route index element={<Dashboard />} /> 
-            
-            {/* Jab user /profile/items par jaayega, toh MyItems component dikhega */}
             <Route path="items" element={<MyItems />} />
-            
-            {/* Jab user /profile/rentals par jaayega, toh MyRentals component dikhega */}
             <Route path="rentals" element={<MyRentals />} />
-            
-            {/* <Route path="settings" element={<SettingsComponent />} /> */}
-                <Route path="settings" element={<Settings />} />
+            <Route path="settings" element={<Settings />} />
           </Route>
 
           {/* --- Fallback Route --- */}

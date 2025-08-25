@@ -16,7 +16,7 @@ const LoginPage = () => {
     setError('');
     setLoading(true);
     try {
-      await login(email, password);
+      await login({email, password});
       navigate('/'); // Redirect to homepage on successful login
     } catch (err) {
       setError(err.response?.data?.message || 'Failed to log in. Please check your credentials.');

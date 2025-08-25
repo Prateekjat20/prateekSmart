@@ -1,49 +1,56 @@
 import React, { createContext, useState, useEffect, useContext } from 'react';
 import authService from '../services/authService';
 
-// Create the context
 const AuthContext = createContext();
 
-// Create the provider component
 export const AuthProvider = ({ children }) => {
-  // Get user from localStorage on initial load
-  const [user, setUser] = useState(() => {
-    try {
-      const storedUser = localStorage.getItem('user');
-      return storedUser ? JSON.parse(storedUser) : null;
-    } catch (error) {
-      console.error("Failed to parse user from localStorage", error);
-      return null;
-    }
-  });
+    // Local storage se user data nikalne ki koshish karein
+    const [user, setUser] = useState(() => {
+        try {
+            const storedUser = localStorage.getItem('user');
+            return storedUser ? JSON.parse(storedUser) : null;
+        } catch (error) {
+            return null;
+        }
+    });
 
-  const login = async (email, password) => {
-    const userData = await authService.login({ email, password });
-    setUser(userData);
-  };
+    // Jab user state badle, use local storage mein save karein
+    useEffect(() => {
+        if (user) {
+            localStorage.setItem('user', JSON.stringify(user));
+        } else {
+            localStorage.removeItem('user');
+        }
+    }, [user]);
 
-  const register = async (name, email, password, phone) => {
-    const userData = await authService.register({ name, email, password, phone });
-    setUser(userData);
-  };
+    const login = async (userData) => {
+        const response = await authService.login(userData);
+        if (response) {
+            setUser(response);
+        }
+        return response;
+    };
 
-  const logout = () => {
-    authService.logout();
-    setUser(null);
-  };
+    const logout = () => {
+        authService.logout();
+        setUser(null);
+    };
+    
+    // YEH HISSA SABSE ZAROORI HAI 👇
+    const value = {
+        user,
+        setUser, // setUser ko yahan se bhejna zaroori hai
+        login,
+        logout,
+    };
 
-  const value = {
-    user,
-    login,
-    register,
-    logout,
-    isAuthenticated: !!user,
-  };
-
-  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+    return (
+        <AuthContext.Provider value={value}>
+            {children}
+        </AuthContext.Provider>
+    );
 };
 
-// Custom hook to use the auth context
 export const useAuth = () => {
-  return useContext(AuthContext);
+    return useContext(AuthContext);
 };

@@ -1,7 +1,7 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
-// User model ke liye schema define karein
+// User model schema
 const userSchema = mongoose.Schema(
   {
     // --- Basic User Info ---
@@ -23,12 +23,6 @@ const userSchema = mongoose.Schema(
       required: [true, 'Please add a password'],
       minlength: 6,
     },
-     address: {
-      street: { type: String },
-      city: { type: String, required: true }, // Ise zaroori bana dein
-      state: { type: String },
-      zipCode: { type: String },
-    },
     phone: {
       type: String,
       required: [true, 'Please add a phone number'],
@@ -41,15 +35,17 @@ const userSchema = mongoose.Schema(
     // --- User Profile Details (Flip Card ke liye) ---
     avatar: {
       public_id: { type: String, default: null },
-      url: { type: String, default: '' }
+      url: { type: String, default: '' },
     },
     bio: { 
-        type: String, 
-        default: 'No bio yet.' 
+      type: String, 
+      default: 'No bio yet.' 
     },
-    address: { // Address ko ek hi baar define karein
+
+    // --- Address (single definition) ---
+    address: {
       street: { type: String, default: '' },
-      city: { type: String, default: '' },
+      city: { type: String, required: true, default: '' },
       state: { type: String, default: '' },
       zipCode: { type: String, default: '' },
     },
@@ -67,31 +63,27 @@ const userSchema = mongoose.Schema(
       rejectionReason: { type: String },
     },
     isPhoneVerified: {
-        type: Boolean,
-        default: false,
-    }
+      type: Boolean,
+      default: false,
+    },
   },
   {
-    // createdAt aur updatedAt timestamps automatically add karein
     timestamps: true,
   }
 );
 
-// Password ko save karne se pehle encrypt karein
+// Password hashing before save
 userSchema.pre('save', async function (next) {
-  if (!this.isModified('password')) {
-    return next();
-  }
+  if (!this.isModified('password')) return next();
   const salt = await bcrypt.genSalt(10);
   this.password = await bcrypt.hash(this.password, salt);
   next();
 });
 
-// Password match karne ke liye method
+// Password comparison method
 userSchema.methods.matchPassword = async function (enteredPassword) {
   return await bcrypt.compare(enteredPassword, this.password);
 };
 
 const User = mongoose.model('User', userSchema);
-
 module.exports = User;

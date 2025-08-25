@@ -48,3 +48,45 @@ const admin = (req, res, next) => {
 
 
 module.exports = { protect, admin };
+
+//change 1
+
+// const jwt = require('jsonwebtoken');
+// const asyncHandler = require('express-async-handler');
+// const User = require('../models/userModel');
+
+// const protect = asyncHandler(async (req, res, next) => {
+//   let token;
+
+//   // 1. Check karein ki request ke header mein authorization hai aur woh 'Bearer' se shuru ho raha hai
+//   if (
+//     req.headers.authorization &&
+//     req.headers.authorization.startsWith('Bearer')
+//   ) {
+//     try {
+//       // 2. Header se token nikalein ('Bearer ' waale hisse ko hata kar)
+//       token = req.headers.authorization.split(' ')[1];
+
+//       // 3. Token ko verify karein
+//       const decoded = jwt.verify(token, process.env.JWT_SECRET);
+
+//       // 4. Token ki ID se user ko database mein dhoondhein aur use req.user mein save kar dein
+//       // Password ko chhodkar saari details le aao
+//       req.user = await User.findById(decoded.id).select('-password');
+
+//       next(); // Agle middleware ya controller par jaao
+//     } catch (error) {
+//       console.error(error);
+//       res.status(401);
+//       throw new Error('Not authorized, token failed');
+//     }
+//   }
+
+//   // 5. Agar token hai hi nahi, toh error bhejein
+//   if (!token) {
+//     res.status(401);
+//     throw new Error('Not authorized, no token');
+//   }
+// });
+
+// module.exports = { protect };
