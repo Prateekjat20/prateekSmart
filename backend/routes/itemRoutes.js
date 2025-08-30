@@ -36,6 +36,7 @@ const {
     createItem,
     updateItem,
     deleteItem,
+    suggestPrice,
     getItemsByCategory,
 } = require('../controllers/itemController');
 const { protect } = require('../middlewares/authMiddleware');
@@ -58,6 +59,9 @@ router.route('/featured').get(getFeaturedItems);
 
 // GET /api/items/category/:categoryName -> Fetches items by their category
 router.route('/category/:categoryName').get(getItemsByCategory);
+
+// POST /api/items/suggest-price
+router.route('/suggest-price').post(protect, suggestPrice);
 
 
 // --- Routes for a single item (by ID) ---

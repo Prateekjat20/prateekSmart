@@ -1,45 +1,57 @@
 const mongoose = require('mongoose');
 
 const rentalSchema = new mongoose.Schema(
-  {
-    item: {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-      ref: 'Item', // 'Item' model se link
+    {
+        itemId: {
+            type: mongoose.Schema.ObjectId,
+            ref: 'Item',
+            required: [true, 'Rental must belong to an item.'],
+        },
+        renterId: {
+            type: mongoose.Schema.ObjectId,
+            ref: 'User',
+            required: [true, 'Rental must have a renter.'],
+        },
+        ownerId: {
+            type: mongoose.Schema.ObjectId,
+            ref: 'User',
+            required: [true, 'Rental must have an owner.'],
+        },
+        startDate: {
+            type: Date,
+            required: [true, 'Please provide a start date.'],
+        },
+        endDate: {
+            type: Date,
+            required: [true, 'Please provide an end date.'],
+        },
+        totalPrice: {
+            type: Number,
+            required: [true, 'Rental must have a price.'],
+        },
+        status: {
+            type: String,
+            // --- NAYA BADLAAV: 'paid' status joda gaya hai ---
+            enum: ['pending', 'accepted', 'paid', 'rejected', 'completed', 'cancelled'],
+            default: 'pending',
+        },
+
+        // --- NAYE PAYMENT FIELDS ---
+        paymentId: { 
+            type: String 
+        },
+        orderId: { 
+            type: String 
+        },
+        paymentStatus: {
+            type: String,
+            enum: ['pending', 'success', 'failed'],
+            default: 'pending',
+        }
     },
-    renter: {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-      ref: 'User', // Kirayedar (User model se link)
-    },
-    owner: {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-      ref: 'User', // Maalik (User model se link)
-    },
-    rentStartDate: {
-      type: Date,
-      required: true,
-    },
-    rentEndDate: {
-      type: Date,
-      required: true,
-    },
-    totalPrice: {
-      type: Number,
-      required: true,
-    },
-    status: {
-      type: String,
-      enum: ['active', 'completed', 'cancelled'],
-      default: 'active',
-    },
-  },
-  {
-    timestamps: true,
-  }
+    {
+        timestamps: true, // CreatedAt aur UpdatedAt fields automatically add ho jaayengi
+    }
 );
 
-const Rental = mongoose.model('Rental', rentalSchema);
-
-module.exports = Rental;
+module.exports = mongoose.model('Rental', rentalSchema);

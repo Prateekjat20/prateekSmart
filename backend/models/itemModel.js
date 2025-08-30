@@ -136,75 +136,85 @@
 const mongoose = require('mongoose');
 
 const itemSchema = new mongoose.Schema(
-  {
-    // --- Core Details ---
-    name: {
-      type: String,
-      required: [true, 'Please provide an item name.'],
-      trim: true,
-    },
-    description: {
-      type: String,
-      required: [true, 'Please provide a description.'],
-    },
-    category: {
-      type: String,
-      required: [true, 'Please select a category.'],
-    },
-    images: [{
-        public_id: { type: String, required: true },
-        url: { type: String, required: true },
-    }],
-    user: {
-      type: mongoose.Schema.Types.ObjectId,
-      required: true,
-      ref: 'User', // Yeh 'User' model se link karega
-    },
+    {
+        // --- Core Details ---
+        name: {
+            type: String,
+            required: [true, 'Please provide an item name.'],
+            trim: true,
+        },
+        description: {
+            type: String,
+            required: [true, 'Please provide a description.'],
+        },
+        category: {
+            type: String,
+            required: [true, 'Please select a category.'],
+        },
+        images: [{
+            public_id: { type: String, required: true },
+            url: { type: String, required: true },
+        }],
+        user: {
+            type: mongoose.Schema.Types.ObjectId,
+            required: true,
+            ref: 'User', // Yeh 'User' model se link karega
+        },
 
-    // --- Listing & Pricing Details ---
-    listingType: {
-      type: String,
-      enum: ['rent', 'sell'],
-      required: true,
-    },
-    price: {
-      type: Number,
-      required: [true, 'Please set a price.'],
-      default: 0,
-    },
+        // --- Listing & Pricing Details ---
+        listingType: {
+            type: String,
+            enum: ['rent', 'sell'],
+            required: true,
+        },
+        price: {
+            type: Number,
+            required: [true, 'Please set a price.'],
+            default: 0,
+        },
 
-    // --- Owner Provided Details ---
-    ownerName: { 
-        type: String 
-    },
-    itemAge: { 
-        type: String 
-    },
-    anyDefects: { 
-        type: String,
-        default: 'No defects mentioned.'
-    },
+        // --- NAYE RATING FIELDS ---
+        rating: {
+            type: Number,
+            default: 0,
+        },
+        numReviews: {
+            type: Number,
+            default: 0,
+        },
 
-    // --- Rental-Specific Details (Optional) ---
-    duration: { type: Number },
-    durationType: { type: String },
-    availableFrom: { type: Date },
-    availableTo: { type: Date },
+        // --- Owner Provided Details ---
+        ownerName: { 
+            type: String 
+        },
+        itemAge: { 
+            type: String 
+        },
+        anyDefects: { 
+            type: String,
+            default: 'No defects mentioned.'
+        },
 
-    // --- Status Flags ---
-    isFeatured: {
-      type: Boolean,
-      default: false, // Default 'false' hona chahiye
+        // --- Rental-Specific Details (Optional) ---
+        duration: { type: Number },
+        durationType: { type: String },
+        availableFrom: { type: Date },
+        availableTo: { type: Date },
+
+        // --- Status Flags ---
+        isFeatured: {
+            type: Boolean,
+            default: false,
+        },
+        isAvailable: {
+            type: Boolean,
+            default: true,
+        },
     },
-    isAvailable: {
-      type: Boolean,
-      default: true,
-    },
-  },
-  {
-    // Automatically adds createdAt and updatedAt fields
-    timestamps: true,
-  }
+    {
+        // Automatically adds createdAt and updatedAt fields
+        timestamps: true,
+    }
 );
 
 const Item = mongoose.model('Item', itemSchema);
