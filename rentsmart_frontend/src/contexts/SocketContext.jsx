@@ -1,40 +1,43 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import io from 'socket.io-client';
-import { useAuth } from './AuthContext'; // Your existing AuthContext
+import { useAuth } from './AuthContext'; // AuthContext se user lene ke liye
 
+// 1. Context ko banayein
 const SocketContext = createContext();
 
+// 2. Custom hook banayein
 export const useSocket = () => {
     return useContext(SocketContext);
 };
 
-export const SocketProvider = ({ children }) => {
+// 3. Provider component banayein
+const SocketProvider = ({ children }) => {
     const [socket, setSocket] = useState(null);
-    const { user } = useAuth(); // Get the logged-in user
+    const { user } = useAuth(); // Logged-in user ki details lein
 
     useEffect(() => {
-        // Only connect if the user is logged in
-        if (user && user.token) {
-            // Connect to your backend server
+        // Sirf tabhi connect karein jab user logged-in ho
+        if (user && user._id) {
+            // Apne backend server se connect karein
             const newSocket = io("http://localhost:5000");
             setSocket(newSocket);
 
-            // Send the user's ID to the backend to link it with the socket ID
+            // Backend ko user ki ID bhejein taaki socket aur user link ho sakein
             newSocket.emit('addUser', user._id);
 
-            // This is the cleanup function that runs when the component unmounts
-            // or when the user logs out.
+            // Cleanup function: Jab component unmount ho ya user logout ho, toh disconnect karein
             return () => {
                 newSocket.disconnect();
             };
         } else {
-            // If there's no user, make sure any existing socket is disconnected.
+            // Agar user nahi hai, toh purane socket ko disconnect kar dein
             if (socket) {
                 socket.disconnect();
                 setSocket(null);
             }
         }
-    }, [user]); // This effect depends on the user object
+        // Yeh effect 'user' par depend karta hai
+    }, [user]);
 
     return (
         <SocketContext.Provider value={socket}>
@@ -42,3 +45,7 @@ export const SocketProvider = ({ children }) => {
         </SocketContext.Provider>
     );
 };
+
+// --- YAHI SABSE ZAROORI BADLAAV HAI ---
+// 4. Provider ko 'export default' karein
+export default SocketProvider;

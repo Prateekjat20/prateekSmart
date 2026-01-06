@@ -1,9 +1,17 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+// [FIX] Naya package import kiya
+const AutoIncrement = require('mongoose-sequence')(mongoose);
 
 // User model schema
 const userSchema = mongoose.Schema(
     {
+        // --- Sabse pehle, hamari nayi unique ID ---
+        user_id: {
+            type: Number,
+            unique: true
+        },
+
         // --- Basic User Info ---
         name: {
             type: String,
@@ -31,16 +39,11 @@ const userSchema = mongoose.Schema(
             type: Boolean,
             default: false,
         },
+        token: { type: String, default: null },
 
-        // --- NAYE RATING FIELDS ---
-        rating: {
-            type: Number,
-            default: 0,
-        },
-        numReviews: {
-            type: Number,
-            default: 0,
-        },
+        // --- RATING FIELDS ---
+        rating: { type: Number, default: 0 },
+        numReviews: { type: Number, default: 0 },
 
         // --- User Profile Details ---
         avatar: {
@@ -81,6 +84,11 @@ const userSchema = mongoose.Schema(
         timestamps: true,
     }
 );
+
+// [FIX] Auto-increment plugin ko schema se joda
+// Yeh 'user_id' field ko 10001 se shuru karega aur har naye user ke liye 1 badhata jayega.
+userSchema.plugin(AutoIncrement, { inc_field: 'user_id', start_seq: 10001 });
+
 
 // Password hashing before save
 userSchema.pre('save', async function (next) {

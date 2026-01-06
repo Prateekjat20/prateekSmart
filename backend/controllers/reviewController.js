@@ -1,73 +1,76 @@
 const asyncHandler = require('express-async-handler');
 const Review = require('../models/reviewModel');
 const Item = require('../models/itemModel');
-const User = require('../models/userModel'); // 👈 User model ko import karein
+const User = require('../models/userModel');
 
 // @desc    Create a new review for an item
 // @route   POST /api/reviews/:itemId
 // @access  Private
 const createItemReview = asyncHandler(async (req, res) => {
-    const { rating, comment } = req.body;
-    const itemId = req.params.itemId;
+    // =================================================================
+    //          [DEBUGGER] Yahan console.log add kiya gaya hai
+    // =================================================================
+    console.log('--- User data received from auth middleware ---');
+    console.log(req.user);
+    console.log('-------------------------------------------');
+    // =================================================================
 
-    const item = await Item.findById(itemId);
-    if (!item) {
-        res.status(404);
-        throw new Error('Item not found');
-    }
+    const { rating, comment } = req.body;
+    const { itemId } = req.params;
 
-    // Check if user has already reviewed this item
-    const alreadyReviewed = await Review.findOne({ item: itemId, user: req.user._id });
-    if (alreadyReviewed) {
-        res.status(400);
-        throw new Error('You have already reviewed this item.');
-    }
+    const item = await Item.findById(itemId);
+    if (!item) {
+        res.status(404);
+        throw new Error('Item not found');
+    }
 
-    const review = new Review({
-        rating: Number(rating),
-        comment,
-        user: req.user._id,
-        item: itemId,
-        owner: item.user, // Item ke owner ko save karein
-    });
+    const alreadyReviewed = await Review.findOne({ item: itemId, user: req.user._id });
+    if (alreadyReviewed) {
+        res.status(400);
+        throw new Error('You have already reviewed this item.');
+    }
 
-    await review.save();
+    const review = new Review({
+        rating: Number(rating),
+        comment,
+        user: req.user._id,
+        name: req.user.name, // Yeh line shayad fail ho rahi hai
+        item: itemId,
+        owner: item.user,
+    });
 
-    // --- NAYA BADLAAV: AVERAGE RATING UPDATE KAREIN ---
-    // 1. Item ki rating update karein
-    const itemReviews = await Review.find({ item: itemId });
-    item.numReviews = itemReviews.length;
-    item.rating = itemReviews.reduce((acc, item) => item.rating + acc, 0) / itemReviews.length;
-    await item.save();
+    await review.save();
 
-    // 2. Owner ki rating update karein
-    const ownerReviews = await Review.find({ owner: item.user });
-    const owner = await User.findById(item.user);
-    if (owner) {
-        owner.numReviews = ownerReviews.length;
-        owner.rating = ownerReviews.reduce((acc, item) => item.rating + acc, 0) / ownerReviews.length;
-        await owner.save();
-    }
-    
-    res.status(201).json({ message: 'Review added successfully' });
+    // --- Average rating update logic ---
+    const itemReviews = await Review.find({ item: itemId });
+    item.numReviews = itemReviews.length;
+    item.rating = itemReviews.reduce((acc, item) => item.rating + acc, 0) / itemReviews.length;
+    await item.save();
+
+    const ownerReviews = await Review.find({ owner: item.user });
+    const owner = await User.findById(item.user);
+    if (owner) {
+        owner.numReviews = ownerReviews.length;
+        owner.rating = ownerReviews.reduce((acc, item) => item.rating + acc, 0) / ownerReviews.length;
+        await owner.save();
+    }
+    
+    res.status(201).json({ message: 'Review added successfully' });
 });
 
 
-// --- YEH NAYA FUNCTION HAI ---
 // @desc    Get all reviews for a single item
 // @route   GET /api/reviews/:itemId
 // @access  Public
 const getItemReviews = asyncHandler(async (req, res) => {
-    const reviews = await Review.find({ item: req.params.itemId })
-        .populate('user', 'name avatar') // Review likhne waale ka naam aur photo
-        .sort({ createdAt: -1 });
+    const reviews = await Review.find({ item: req.params.itemId })
+        .populate('user', 'name avatar')
+        .sort({ createdAt: -1 });
 
-    res.json(reviews);
+    res.json(reviews);
 });
 
-
-// Naye function ko export karein
 module.exports = { 
-    createItemReview,
-    getItemReviews 
+    createItemReview,
+    getItemReviews 
 };

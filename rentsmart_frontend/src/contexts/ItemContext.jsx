@@ -165,50 +165,115 @@
 
 //chnage 4
 
+// import React, { createContext, useState, useEffect, useContext } from 'react';
+// import itemService from '../services/itemService';
+// import { useLocation } from './LocationContext'; // LocationContext se city lene ke liye
+
+// const ItemContext = createContext();
+
+// export const ItemProvider = ({ children }) => {
+//     const { city } = useLocation(); // LocationContext se city ka naam lein
+//        console.log("2. City received in ItemContext:", city);
+//     const [featuredItems, setFeaturedItems] = useState([]);
+//     const [loading, setLoading] = useState(true);
+//     const [error, setError] = useState(null);
+
+//     useEffect(() => {
+//         // Jab tak city load na ho, tab tak data fetch na karein
+//         if (!city) {
+//             // Agar city nahi hai, loading ko false kar dein taaki message dikhe
+//             setLoading(false);
+//             return;
+//         }
+
+//         const fetchFeaturedItems = async () => {
+//             try {
+//                 setLoading(true);
+//                 setError(null);
+//                 // Backend se city ke hisaab se featured items maangein
+//                 const data = await itemService.getFeaturedItemsByCity(city);
+                
+//                 if (data.success && Array.isArray(data.items)) {
+//                     setFeaturedItems(data.items);
+//                 } else {
+//                     setFeaturedItems([]);
+//                 }
+//             } catch (err) {
+//                 console.error('Failed to load featured items:', err);
+//                 setError('Could not load items for your city.');
+//             } finally {
+//                 setLoading(false);
+//             }
+//         };
+//         fetchFeaturedItems();
+//     }, [city]); // Yeh useEffect tab chalega jab city ki value badlegi
+    
+//     const value = { featuredItems, loading, error };
+
+//     return (
+//         <ItemContext.Provider value={value}>
+//             {children}
+//         </ItemContext.Provider>
+//     );
+// };
+
+// export const useItems = () => {
+//     return useContext(ItemContext);
+// };
+
+//chnage 5
+
 import React, { createContext, useState, useEffect, useContext } from 'react';
+// --- Yahan badlaav kiya gaya hai ---
 import itemService from '../services/itemService';
 import { useLocation } from './LocationContext'; // LocationContext se city lene ke liye
 
-const ItemContext = createContext();
+// 1. Context ko banayein aur export karein
+export const ItemContext = createContext();
 
-export const ItemProvider = ({ children }) => {
-    const { city } = useLocation(); // LocationContext se city ka naam lein
-       console.log("2. City received in ItemContext:", city);
+// 2. Provider component banayein
+const ItemProvider = ({ children }) => {
     const [featuredItems, setFeaturedItems] = useState([]);
     const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [error, setError] = useState('');
+
+    // LocationContext se 'selectedCity' lein
+    const { selectedCity } = useLocation();
 
     useEffect(() => {
-        // Jab tak city load na ho, tab tak data fetch na karein
-        if (!city) {
-            // Agar city nahi hai, loading ko false kar dein taaki message dikhe
-            setLoading(false);
-            return;
-        }
-
-        const fetchFeaturedItems = async () => {
-            try {
-                setLoading(true);
-                setError(null);
-                // Backend se city ke hisaab se featured items maangein
-                const data = await itemService.getFeaturedItemsByCity(city);
-                
-                if (data.success && Array.isArray(data.items)) {
-                    setFeaturedItems(data.items);
-                } else {
-                    setFeaturedItems([]);
-                }
-            } catch (err) {
-                console.error('Failed to load featured items:', err);
-                setError('Could not load items for your city.');
-            } finally {
+        // Yeh function featured items ko city ke hisaab se fetch karega
+        const fetchFeatured = () => {
+            // Jab tak city load na ho, tab tak data fetch na karein
+            if (!selectedCity) {
                 setLoading(false);
+                return;
             }
+
+            setLoading(true);
+            setError('');
+            itemService.getFeaturedItemsByCity(selectedCity)
+                .then(data => {
+                    // Service ab seedha array ('data') bhejti hai. Hum wahi set karenge.
+                    setFeaturedItems(data);
+                })
+                .catch(err => {
+                    setError(`Could not load items for ${selectedCity}.`);
+                    console.error("Failed to fetch featured items:", err);
+                    setFeaturedItems([]); // Error hone par khaali array set karein
+                })
+                .finally(() => {
+                    setLoading(false);
+                });
         };
-        fetchFeaturedItems();
-    }, [city]); // Yeh useEffect tab chalega jab city ki value badlegi
-    
-    const value = { featuredItems, loading, error };
+
+        fetchFeatured();
+    }, [selectedCity]); // Yeh tabhi chalega jab city badlegi
+
+    const value = {
+        featuredItems,
+        loading,
+        error,
+    };
 
     return (
         <ItemContext.Provider value={value}>
@@ -217,7 +282,10 @@ export const ItemProvider = ({ children }) => {
     );
 };
 
+// 3. Custom hook banayein
 export const useItems = () => {
     return useContext(ItemContext);
 };
 
+// 4. Provider ko 'export default' karein
+export default ItemProvider;

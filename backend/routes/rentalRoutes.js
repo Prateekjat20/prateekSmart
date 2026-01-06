@@ -7,6 +7,9 @@ const {
     getMyRentals,
     updateRentalStatus,
     getIncomingRequests, // Naya function import karein
+     generateAgreement, // 👈 Naya function
+    acceptAgreement ,
+    markRentalComplete 
 } = require('../controllers/rentalController');
 
 // Middleware import karein
@@ -24,5 +27,14 @@ router.route('/incoming').get(protect, getIncomingRequests);
 
 // PATCH /api/rentals/:id -> Owner rental ka status update karega
 router.route('/:id').patch(protect, updateRentalStatus);
+
+// GET /api/rentals/:id/agreement -> PDF agreement download karein
+router.route('/:id/agreement').get(protect, generateAgreement);
+
+// POST /api/rentals/:id/accept-agreement -> Agreement ko accept karein
+router.route('/:id/accept-agreement').post(protect, acceptAgreement);
+
+// POST /api/rentals/:id/complete
+router.route('/:id/complete').post(protect, markRentalComplete);
 
 module.exports = router;

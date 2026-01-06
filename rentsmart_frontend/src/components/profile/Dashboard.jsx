@@ -46,7 +46,12 @@ const Dashboard = () => {
     }, [user]);
 
     // User ke verification status ko sahi se access karein
-    const verificationStatus = user?.verification?.status ;
+    const verificationStatus = user?.verification?.status  ;
+
+    // Dashboard.jsx
+{/* <Link to="/profile/settings" className="bg-yellow-400 ...">
+    {verificationStatus === 'unverified' ? 'Verify Now' : 'Check Status'}
+</Link> */}
 
     return (
         <div className="space-y-8">
